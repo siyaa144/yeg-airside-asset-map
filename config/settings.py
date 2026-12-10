@@ -134,3 +134,8 @@ LOGOUT_REDIRECT_URL = 'map'
 INSPECTION_INTERVAL_DAYS = 365
 # Field points with a worse reported accuracy than this get flagged.
 GNSS_MAX_ACCURACY_M = 10.0
+
+# OpenStreetMap's tile servers require a Referer header and block tiles without one.
+# Django's default ("same-origin") strips it on cross-site requests, so tiles came
+# back as "403 Access blocked". This sends only the origin (e.g. http://localhost:8000).
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

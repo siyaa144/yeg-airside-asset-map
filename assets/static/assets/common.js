@@ -6,6 +6,7 @@ const YEG_CENTER = [53.3097, -113.5800];
 function baseLayer() {
   return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    referrerPolicy: "strict-origin-when-cross-origin", // OSM tile policy needs a Referer
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
 }
