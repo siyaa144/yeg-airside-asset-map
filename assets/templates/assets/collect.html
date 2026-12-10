@@ -1,0 +1,27 @@
+{% extends "assets/base.html" %}
+{% block title %}Collect – YEG Airside Asset Map{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>Field collection</h1>
+  <p class="muted">Capture a point asset in the field. Tap <strong>Use my location</strong> to record your device GPS
+    position and its reported accuracy, or click the map to place the point by hand.</p>
+
+  <div id="collect-map" class="mini-map"></div>
+  <p class="location">
+    <button type="button" id="locate">Use my location</button>
+    <span id="location-status" class="muted">No location yet.</span>
+  </p>
+
+  <form method="post" class="stacked" id="collect-form">{% csrf_token %}
+    {% if form.non_field_errors or form.latitude.errors %}
+      <p class="error">Set a location using GPS or by clicking the map.</p>
+    {% endif %}
+    {% for field in form.visible_fields %}
+      <p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>
+    {% endfor %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <button type="submit">Save asset</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'assets/collect.js' %}"></script>{% endblock %}

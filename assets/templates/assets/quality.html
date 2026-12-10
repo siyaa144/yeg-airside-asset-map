@@ -1,0 +1,39 @@
+{% extends "assets/base.html" %}
+{% block title %}Data quality – YEG Airside Asset Map{% endblock %}
+{% block content %}
+<div class="page">
+  <h1>Data quality report</h1>
+  <p class="muted">{{ total }} issues across {{ asset_count }} assets. Rules are defined in
+    <code>docs/data_dictionary.md</code> and implemented in <code>assets/quality.py</code>.</p>
+
+  <div class="cards">
+    <a class="card {% if not selected %}active{% endif %}" href="{% url 'quality' %}">
+      <span class="num">{{ total }}</span><span>All issues</span>
+    </a>
+    {% for check, info in summary.items %}
+      <a class="card {{ info.severity }} {% if selected == check %}active{% endif %}" href="?check={{ check }}">
+        <span class="num">{{ info.count }}</span><span>{{ info.label }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <h2>{% if selected %}{{ selected_label }}{% else %}All issues{% endif %}
+    <span class="muted small">({{ shown_count }}{% if shown_count > 500 %}, first 500 shown{% endif %})</span></h2>
+  <table class="table">
+    <thead><tr><th>Severity</th><th>Asset</th><th>Type</th><th>Check</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for issue in issues %}
+        <tr>
+          <td><span class="badge {{ issue.severity }}">{{ issue.severity }}</span></td>
+          <td><a href="{% url 'asset_detail' issue.asset.asset_id %}">{{ issue.asset.asset_id }}</a> {{ issue.asset.name }}</td>
+          <td>{{ issue.asset.get_asset_type_display }}</td>
+          <td>{{ issue.label }}</td>
+          <td>{{ issue.message }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="ok">No issues.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

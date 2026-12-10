@@ -1,0 +1,91 @@
+{% extends "assets/base.html" %}
+{% block title %}{{ asset.asset_id }} – YEG Airside Asset Map{% endblock %}
+{% block content %}
+<div class="page">
+  <p><a href="{% url 'map' %}">&larr; Back to map</a></p>
+  <h1>{{ asset.asset_id }} {% if asset.name %}<span class="muted">· {{ asset.name }}</span>{% endif %}</h1>
+  <p class="muted">{{ asset.get_asset_type_display }} · {{ asset.geometry_type }} · Source: {{ asset.get_source_display }}
+    {% if asset.source_ref %}(<a href="https://www.openstreetmap.org/{{ asset.source_ref }}" target="_blank" rel="noopener">{{ asset.source_ref }}</a>){% endif %}
+    {% if asset.gnss_accuracy_m is not None %}· GNSS accuracy {{ asset.gnss_accuracy_m|floatformat:1 }} m{% endif %}
+  </p>
+  {% if asset.attributes.demo_inspection %}
+    <p class="notice">Condition and inspection date on this asset are <strong>simulated demo values</strong>.</p>
+  {% endif %}
+
+  <div class="two-col">
+    <section>
+      <div id="mini-map" class="mini-map" data-geometry="{{ geometry_json }}"></div>
+
+      <h2>Data quality</h2>
+      {% if issues %}
+        <ul class="issues">
+          {% for issue in issues %}
+            <li><span class="badge {{ issue.severity }}">{{ issue.severity }}</span> <strong>{{ issue.label }}</strong> – {{ issue.message }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="ok">No issues found.</p>
+      {% endif %}
+
+      <details>
+        <summary>Original source attributes</summary>
+        <pre>{{ attributes_json }}</pre>
+      </details>
+    </section>
+
+    <section>
+      <h2>Inspection &amp; attributes</h2>
+      {% if user.is_authenticated %}
+        <form method="post" class="stacked">{% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit">Save changes</button>
+        </form>
+      {% else %}
+        <dl class="attrs">
+          <dt>Name</dt><dd>{{ asset.name|default:"—" }}</dd>
+          <dt>Condition</dt><dd>{{ asset.get_condition_display }}</dd>
+          <dt>Surface</dt><dd>{{ asset.surface|default:"—" }}</dd>
+          <dt>Last inspected</dt><dd>{{ asset.last_inspected|default:"Never" }}</dd>
+          <dt>Notes</dt><dd>{{ asset.notes|default:"—"|linebreaksbr }}</dd>
+        </dl>
+        <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to edit.</p>
+      {% endif %}
+
+      <h2>Edit history</h2>
+      {% if edits %}
+        <table class="table">
+          <thead><tr><th>When</th><th>Who</th><th>Field</th><th>Old</th><th>New</th></tr></thead>
+          <tbody>
+            {% for edit in edits %}
+              <tr>
+                <td>{{ edit.edited_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ edit.edited_by.username|default:"—" }}</td>
+                <td>{{ edit.field_name }}</td>
+                <td>{{ edit.old_value|default:"—" }}</td>
+                <td>{{ edit.new_value|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No edits yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const el = document.getElementById("mini-map");
+    const map = L.map(el);
+    baseLayer().addTo(map);
+    const layer = L.geoJSON(JSON.parse(el.dataset.geometry), {
+      pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 8, color: "#d6336c", weight: 3 }),
+      style: { color: "#d6336c", weight: 4 },
+    }).addTo(map);
+    const bounds = layer.getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds.pad(0.6), { maxZoom: 18 });
+  })();
+</script>
+{% endblock %}

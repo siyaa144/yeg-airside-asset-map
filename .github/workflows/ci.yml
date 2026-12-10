@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python manage.py test assets
+      - name: Data quality report
+        run: |
+          python manage.py migrate -v0
+          python manage.py import_osm
+          python manage.py check_quality --show 3

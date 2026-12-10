@@ -1,0 +1,50 @@
+{% extends "assets/base.html" %}
+{% block body_class %}fullscreen{% endblock %}
+{% block content %}
+<div class="map-layout">
+  <aside class="sidebar">
+    <h2>Filters</h2>
+    <form id="filters">
+      <label>Asset type
+        <select name="type">
+          <option value="">All types</option>
+          {% for value, label in asset_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Condition
+        <select name="condition">
+          <option value="">Any condition</option>
+          {% for value, label in conditions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Source
+        <select name="source">
+          <option value="">Any source</option>
+          {% for value, label in sources %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="overdue" value="1"> Inspection overdue or never inspected</label>
+      <label class="check"><input type="checkbox" name="issues" value="1"> Has data quality issues</label>
+    </form>
+
+    <p class="count"><strong id="shown">…</strong> of {{ total }} assets shown</p>
+
+    <h3>Export current view</h3>
+    <p class="exports">
+      <a class="button" id="export-geojson" href="{% url 'export_geojson' %}">GeoJSON</a>
+      <a class="button" id="export-csv" href="{% url 'export_csv' %}">CSV</a>
+      <a class="button" id="export-shp" href="{% url 'export_shapefile' %}">Shapefile</a>
+    </p>
+
+    <h3>Legend</h3>
+    <ul id="legend" class="legend"></ul>
+    <p class="muted small">Red outline = data quality problem (bad geometry, duplicate, missing attribute, outside boundary). Inspection status has its own filter above. Dashed line = airport boundary.</p>
+    <p class="muted small">Base data © OpenStreetMap contributors (ODbL). Condition/inspection values marked
+      "simulated" are demo data, not real inspections.</p>
+  </aside>
+  <div id="map"
+       data-assets-url="{% url 'assets_geojson' %}"
+       data-boundary-url="{% url 'boundary_geojson' %}"></div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'assets/map.js' %}"></script>{% endblock %}

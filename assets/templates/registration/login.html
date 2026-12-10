@@ -1,0 +1,14 @@
+{% extends "assets/base.html" %}
+{% block title %}Log in – YEG Airside Asset Map{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>Log in</h1>
+  <p class="muted">Editing assets and field collection require an account
+    (create one with <code>python manage.py createsuperuser</code>).</p>
+  <form method="post" class="stacked">{% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Log in</button>
+  </form>
+</div>
+{% endblock %}
